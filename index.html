@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKX Token Lookup Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #0154fe;
+            --secondary-color: #00a980;
+            --dark-bg: #000000;
+            --card-bg: #121212;
+            --light-text: #ffffff;
+            --highlight: #3d5afe;
+        }
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.85rem;
+        }
+        .navbar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background-color: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.75rem 1rem;
+        }
+        .btn {
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-success {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        input, select {
+            background-color: rgba(0,0,0,0.2) !important;
+            border: 1px solid rgba(255,255,255,0.2) !important;
+            color: var(--light-text) !important;
+        }
+        .form-control {
+            font-size: 0.85rem;
+        }
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .table {
+            color: var(--light-text);
+            font-size: 0.82rem;
+        }
+        .dataTables_wrapper {
+            color: var(--light-text);
+            font-size: 0.82rem;
+        }
+        .dataTables_filter input {
+            background-color: rgba(0,0,0,0.2) !important;
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            padding: 0.25rem 0.5rem;
+        }
+        .page-link {
+            background-color: var(--card-bg);
+            color: var(--light-text);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .active>.page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .page-item.disabled .page-link {
+            background-color: rgba(0,0,0,0.2);
+            color: rgba(255,255,255,0.5);
+        }
+        .badge-group1 {
+            background-color: #007bff;
+        }
+        .badge-group2 {
+            background-color: #17a2b8;
+        }
+        .badge-unknown {
+            background-color: #6c757d;
+        }
+        .result-box {
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.2);
+        }
+        .not-found {
+            color: #dc3545;
+        }
+        .logo {
+            height: 40px;
+            margin-right: 10px;
+        }
+        .top-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .file-drop-area {
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-drop-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(1, 84, 254, 0.1);
+        }
+        .loading {
+            display: none;
+        }
+        .pair-result {
+            font-size: 1.1rem;
+        }
+        .no-volume {
+            color: #dc3545;
+        }
+        .low-volume {
+            color: #ffc107;
+        }
+        .full-volume {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <span>OKX Token Lookup Tool</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#token-list">Token List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#token-lookup">Token Lookup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#pair-lookup">Pair Lookup</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Alert -->
+        <div class="alert top-warning mb-4" role="alert">
+            <i class="bi bi-info-circle me-2"></i>
+            OKX token lookup tool for optimizing trading strategies
+        </div>
+
+        <!-- Data Stats Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-database-fill me-2"></i>Token Data
+            </div>
+            <div class="card-body">
+                <div id="dataStats" class="small">
+                    <div class="loading">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        <span>Loading data...</span>
+                    </div>
+                    <div id="dataInfo" class="d-none">
+                        <p class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Loaded <span id="tokenCount">0</span> tokens</p>
+                        <p class="mb-0"><i class="bi bi-tags-fill me-2"></i>Groups: <span id="groupStats"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Token List Section -->
+        <div class="card mb-4" id="token-list">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-list-ul me-2"></i>Token List
+                </div>
+                <div class="d-flex gap-2">
+                    <select id="chainFilter" class="form-select form-select-sm" style="width: 120px;">
+                        <option value="">All Chains</option>
+                    </select>
+                    <select id="groupFilter" class="form-select form-select-sm" style="width: 120px;">
+                        <option value="">All Groups</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="tokenTable" class="table table-striped table-dark">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Contract Address</th>
+                                <th>Chain</th>
+                                <th>Group</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Single Token Lookup -->
+        <div class="card mb-4" id="token-lookup">
+            <div class="card-header">
+                <i class="bi bi-search me-2"></i>Token Lookup
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="contractInput" class="form-label">Enter Contract Address (CA)</label>
+                            <input type="text" class="form-control" id="contractInput" 
+                                placeholder="0x..." onpaste="setTimeout(() => lookupToken(), 100)">
+                        </div>
+                        <button class="btn btn-primary" onclick="lookupToken()">
+                            <i class="bi bi-search me-2"></i>Lookup
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3">Lookup Results:</h6>
+                        <div id="tokenResult" class="result-box">
+                            <p>Symbol: <span id="resultSymbol">None</span></p>
+                            <p>Chain: <span id="resultChain">None</span></p>
+                            <p>Group: <span id="resultGroup">None</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pair Lookup -->
+        <div class="card mb-4" id="pair-lookup">
+            <div class="card-header">
+                <i class="bi bi-arrow-left-right me-2"></i>Pair Lookup
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="contract1Input" class="form-label">Contract Address 1</label>
+                            <input type="text" class="form-control" id="contract1Input" 
+                                placeholder="0x..." onpaste="setTimeout(() => updateToken1Info(), 100)">
+                        </div>
+                        <div class="mb-3">
+                            <label for="contract2Input" class="form-label">Contract Address 2</label>
+                            <input type="text" class="form-control" id="contract2Input" 
+                                placeholder="0x..." onpaste="setTimeout(() => updateToken2Info(), 100)">
+                        </div>
+                        <button class="btn btn-primary" onclick="lookupPair()">
+                            <i class="bi bi-search me-2"></i>Lookup
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3">Token Information:</h6>
+                        <div class="result-box mb-3">
+                            <p>Token 1: <span id="token1Symbol">None</span> (<span id="token1Group">None</span> - <span id="token1Chain">None</span>)</p>
+                            <p>Token 2: <span id="token2Symbol">None</span> (<span id="token2Group">None</span> - <span id="token2Chain">None</span>)</p>
+                        </div>
+                        
+                        <h6 class="mb-3">Pair Lookup Results:</h6>
+                        <div id="pairResult" class="result-box">
+                            <p class="pair-result">Trading Pair: <span id="pairType">None</span></p>
+                            <p class="pair-result">Volume Multiplier: <span id="multiplier">None</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-muted my-4">
+            <p class="small">OKX Token Lookup Tool &copy; 2025 | Developed by <a href="https://t.me/mobonchain" target="_blank" style="color: #ffffff; text-decoration: none;">Mob</a></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="tokens.js?v=1"></script>
+    <script src="script.js?v=2"></script>
+</body>
+</html>
